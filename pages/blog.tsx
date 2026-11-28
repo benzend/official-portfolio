@@ -1,26 +1,26 @@
 import { useRouter } from 'next/router';
+import Head from 'next/head';
 import { useState, useCallback, useEffect } from 'react';
-import { Container } from '../app/components/Container';
-import { Avatar } from '../app/components/Avatar';
-import NextLink from 'next/link';
-import { DateFormatter } from '../app/components/DateFormatter';
-import { Card, CardAnimate, CardContent, CardImage } from '../app/components/Card';
+
 import { Cli, CliCommand } from '../app/components/Cli';
 import { Modal } from '../app/components/Modal';
+import { PostCard } from '../app/components/site/PostCard';
+import { SiteShell } from '../app/components/site/SiteShell';
 import { getAllPosts, IPost } from '../app/lib/markdown';
-import 'react-tabs/style/react-tabs.css';
+import { metadata as siteMetadata } from '../app/metadata';
 
 interface IBlogProps {
   posts: IPost[];
 }
 
-export default function Blog({ posts }: IBlogProps) {
-  const projects: any[] = [];
+const description = typeof siteMetadata.description === 'string'
+  ? siteMetadata.description
+  : "Benjamin Scott's blog posts";
 
+export default function Blog({ posts }: IBlogProps) {
   const [showCliModal, setShowCliModal] = useState(false);
   const [keysPressed, setKeysPressed] = useState<string[]>([]);
-  const [_, setKeyPressTimeout] = useState<NodeJS.Timeout | null>(null);
-
+  const [, setKeyPressTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
 
   const handleKeyPress = useCallback((event: KeyboardEvent) => {
     setKeyPressTimeout(
@@ -58,7 +58,7 @@ export default function Blog({ posts }: IBlogProps) {
       value: null,
       subcommands: [],
       flags: [],
-      callback: (self, outputCallback) => {
+      callback: (self) => {
         if (self.value === 'home') {
           router.push('/');
           setShowCliModal(false);
@@ -68,80 +68,33 @@ export default function Blog({ posts }: IBlogProps) {
   ];
 
   useEffect(() => {
-    // attach the event listener
     document.addEventListener('keydown', handleKeyPress);
-
-    // remove the event listener
     return () => {
       document.removeEventListener('keydown', handleKeyPress);
     };
   }, [handleKeyPress]);
 
   return (
-    <Container>
-      <NextLink href="/">
-        <h1 className="text-4xl md:text-7xl font-bold tracking-tighter leading-tight md:leading-none mb-10 mt-10 cursor-pointer">
-          <span className="text-sm md:tracking-wide ml-1">Benjamin Scott's</span><br/>
-          Blog Posts
-        </h1>
-      </NextLink>
-
-      <div className="py-10">
-        <div className='grid md:grid-cols-2 lg:grid-cols-3 gap-5'>
+    <>
+      <Head>
+        <title>Blog Posts | Benjamin Scott</title>
+        <meta name="description" content={description} />
+      </Head>
+      <SiteShell bg="calm" current="blog" currentIsPage>
+        <header className="bs-pagehead">
+          <p className="bs-eyebrow">Benjamin Scott&apos;s</p>
+          <h1 className="bs-title">Blog Posts</h1>
+        </header>
+        <div className="bs-posts">
           {posts.map((post) => (
-            <a href={`/blog/${post.slug}`} key={post.title}>
-              <CardAnimate>
-                <Card className='cursor-pointer h-full'>
-                  <CardImage src={post.ogImage?.url || ''} alt={post.ogImage?.alt || ''} />
-                  <CardContent>
-                    <div className="mb-2">
-                      <DateFormatter
-                        dateString={post.date}
-                        customStyles={{
-                          fontStyle: 'italic',
-                          fontWeight: 300,
-                          color: 'var(--white)',
-                          fontSize: '.8rem',
-                        }}
-                      />
-                      {post.readingTime && (
-                        <span className="ml-2 text-sm opacity-75">
-                          {post.readingTime}
-                        </span>
-                      )}
-                    </div>
-
-                    <h2 className="text-2xl md:text-3xl font-bold tracking-tighter leading-tight md:leading-none mb-4">
-                      {post.title}
-                    </h2>
-
-                    <p className="mb-4">{post.excerpt}</p>
-
-                    <Avatar
-                      name={post.author?.name || ''}
-                      picture={post.author?.picture || ''}
-                      customStyles={{
-                        picture: { marginRight: '1rem', width: 30, height: 30 },
-                        name: {
-                          fontWeight: '500',
-                          fontSize: '1rem',
-                          fontFamily: "'Quicksand', sans-serif",
-                        },
-                      }}
-                    />
-                  </CardContent>
-                </Card>
-              </CardAnimate>
-            </a>
+            <PostCard key={post.slug} post={post} />
           ))}
         </div>
-      </div>
-
-
-      <Modal show={showCliModal}> 
+      </SiteShell>
+      <Modal show={showCliModal}>
         <Cli commands={cliCommands} handleExit={() => setShowCliModal(false)} />
       </Modal>
-    </Container>
+    </>
   );
 }
 
@@ -154,7 +107,7 @@ export function getStaticProps() {
     'author',
     'slug',
     'date',
-    'content',
+    'readingTime',
   ]);
   return {
     props: {

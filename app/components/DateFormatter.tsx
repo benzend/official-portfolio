@@ -1,19 +1,10 @@
 import { parseISO, format } from 'date-fns';
-import { CSSProperties } from 'react';
 
 interface IDateFormatterProps {
   dateString: string;
-  customStyles?: CSSProperties;
 }
 
-export const DateFormatter = ({
-  dateString,
-  customStyles,
-}: IDateFormatterProps) => {
+export const DateFormatter = ({ dateString }: IDateFormatterProps) => {
   const date = parseISO(dateString);
-  return (
-    <time dateTime={dateString} style={customStyles}>
-      {format(date, 'LLLL	d, yyyy')}
-    </time>
-  );
+  return <time dateTime={dateString}>{format(date, 'LLLL d, yyyy')}</time>;
 };

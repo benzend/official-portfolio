@@ -56,15 +56,15 @@ export function getPostBySlug(slug: string, fields: string[] = []): IPost | null
       slug: realSlug,
       title: data.title || '',
       excerpt: data.excerpt || '',
-      date: data.date || '',
+      date: data.date instanceof Date ? data.date.toISOString() : String(data.date || ''),
       author: data.author || { name: '', picture: '' },
       ogImage: data.ogImage || { url: '', alt: '' },
       featured: data.featured || false,
+      readingTime: calculateReadingTime(content),
     };
 
     if (fields.includes('content')) {
       post.content = content;
-      post.readingTime = calculateReadingTime(content);
     }
 
     return post;

@@ -1,21 +1,24 @@
 import { useRouter } from 'next/router';
+import Head from 'next/head';
+import Link from 'next/link';
 import { useState, useCallback, useEffect } from 'react';
-import { Container } from '../../app/components/Container';
-import NextLink from 'next/link';
-import { PostHeader } from '../../app/components/PostHeader';
-import { PostBody } from '../../app/components/PostBody';
-import Layout from '../../app/components/Layout';
-import { Modal } from '../../app/components/Modal';
-import { Cli, CliCommand } from '../../app/components/Cli';
-import { getPostBySlug, getAllPostSlugs, IPost } from '../../app/lib/markdown';
 
-interface PostPageProps {
+import { Cli, CliCommand } from '../../app/components/Cli';
+import { Modal } from '../../app/components/Modal';
+import { PostBody } from '../../app/components/PostBody';
+import { PostHeader } from '../../app/components/PostHeader';
+import { PostToc, type ITocItem } from '../../app/components/site/PostToc';
+import { SiteShell } from '../../app/components/site/SiteShell';
+import { getPostBySlug, getAllPostSlugs, IPost } from '../../app/lib/markdown';
+import { renderPostHtml } from '../../app/lib/post-html';
+
+interface IPostPageProps {
   post: IPost;
-  morePosts: IPost[];
-  preview: boolean;
+  contentHtml: string;
+  toc: ITocItem[];
 }
 
-export default function PostPage({ post, morePosts, preview }: PostPageProps) {
+export default function PostPage({ post, contentHtml, toc }: IPostPageProps) {
   const router = useRouter();
   const [showCliModal, setShowCliModal] = useState(false);
 
@@ -36,7 +39,7 @@ export default function PostPage({ post, morePosts, preview }: PostPageProps) {
       value: null,
       subcommands: [],
       flags: [],
-      callback: (self, outputCallback) => {
+      callback: (self) => {
         if (self.value === 'home') {
           router.push('/');
           setShowCliModal(false);
@@ -61,22 +64,24 @@ export default function PostPage({ post, morePosts, preview }: PostPageProps) {
     };
   }, [handleKeyPress]);
 
-  if (!router.isFallback && !post) {
-    return <Container>404 - Post not found</Container>;
-  }
-
-  if (router.isFallback) {
-    return <Container>Loading…</Container>;
+  if (router.isFallback || !post) {
+    return null;
   }
 
   return (
-    <Layout preview={preview}>
-      <Container>
-        <NextLink href="/blog" className="hover:underline">
-          ← Back to blog
-        </NextLink>
-
-        <article className="mb-32">
+    <>
+      <Head>
+        <title>{`${post.title} | Benjamin Scott`}</title>
+        <meta name="description" content={post.excerpt || ''} />
+        <meta property="og:title" content={post.title} />
+        <meta property="og:description" content={post.excerpt || ''} />
+        {post.ogImage?.url ? <meta property="og:image" content={post.ogImage.url} /> : null}
+      </Head>
+      <SiteShell bg="still" current="blog">
+        <Link href="/blog" className="bs-back">
+          <span aria-hidden="true">←</span> Back to blog
+        </Link>
+        <article>
           <PostHeader
             title={post.title}
             coverImage={post.ogImage}
@@ -84,25 +89,39 @@ export default function PostPage({ post, morePosts, preview }: PostPageProps) {
             author={post.author}
             readingTime={post.readingTime}
           />
-          <PostBody content={post.content || ''} />
+          <div className="bs-read-grid">
+            <div className="bs-prose-panel">
+              <PostBody html={contentHtml} />
+            </div>
+            <PostToc items={toc} />
+          </div>
         </article>
-
-        <Modal show={showCliModal}>
-          <Cli commands={cliCommands} handleExit={() => setShowCliModal(false)} />
-        </Modal>
-      </Container>
-    </Layout>
+        <div className="bs-post-foot">
+          <Link href="/blog" className="bs-back" style={{ margin: 0 }}>
+            <span aria-hidden="true">←</span> Back to blog
+          </Link>
+        </div>
+      </SiteShell>
+      <Modal show={showCliModal}>
+        <Cli commands={cliCommands} handleExit={() => setShowCliModal(false)} />
+      </Modal>
+    </>
   );
 }
 
 export async function getStaticProps({ params }: { params: { slug: string } }) {
   const post = getPostBySlug(params.slug, ['content']);
+  if (!post) {
+    return { notFound: true };
+  }
+
+  const { html, toc } = await renderPostHtml(post.content || '');
 
   return {
     props: {
       post,
-      morePosts: [],
-      preview: false,
+      contentHtml: html,
+      toc,
     },
   };
 }

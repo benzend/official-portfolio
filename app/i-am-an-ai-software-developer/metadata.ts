@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Software Development | Benjamin Scott",
+  title: "AI Software Development",
   description: "AI software developer specializing in machine learning, natural language processing, and intelligent systems. Building scalable AI solutions that deliver real business value.",
   keywords: ["AI development", "machine learning", "natural language processing", "neural networks", "Python", "TensorFlow", "PyTorch", "deep learning", "AI consulting", "intelligent systems", "data science", "ML engineering"],
   openGraph: {

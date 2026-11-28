@@ -13,6 +13,8 @@ interface IScrollAnimationProps {
   direction?: 'up' | 'down' | 'left' | 'right' | 'fade'
   distance?: number
   margin?: IRevealMargin
+  /** Keep text on its panel. The homepage fade is unchanged when this is omitted. */
+  fade?: boolean
 }
 
 export function ScrollAnimation({
@@ -23,6 +25,7 @@ export function ScrollAnimation({
   direction = 'up',
   distance = 50,
   margin = '200px',
+  fade = true,
 }: IScrollAnimationProps) {
   const ref = useRef<HTMLDivElement>(null)
   const isInView = useInView(ref, { once: true, margin })
@@ -49,8 +52,24 @@ export function ScrollAnimation({
 
   const getVariants = () => {
     const baseVariants = {
-      hidden: { opacity: 0 },
+      hidden: { opacity: fade ? 0 : 1 },
       visible: { opacity: 1 },
+    }
+
+    if (!fade) {
+      switch (direction) {
+        case 'up':
+          return { hidden: { opacity: 1, y: distance }, visible: { opacity: 1, y: 0 } }
+        case 'down':
+          return { hidden: { opacity: 1, y: -distance }, visible: { opacity: 1, y: 0 } }
+        case 'left':
+          return { hidden: { opacity: 1, x: distance }, visible: { opacity: 1, x: 0 } }
+        case 'right':
+          return { hidden: { opacity: 1, x: -distance }, visible: { opacity: 1, x: 0 } }
+        case 'fade':
+        default:
+          return baseVariants
+      }
     }
 
     switch (direction) {

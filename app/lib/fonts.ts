@@ -1,3 +1,4 @@
+import { createElement, type ReactElement } from "react";
 import { Geist_Mono, Montserrat, Quicksand } from "next/font/google";
 
 export const quicksand = Quicksand({
@@ -30,3 +31,9 @@ export const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   display: "swap",
 });
+
+/** Pages Router cannot read the `variable` classes from `app/layout.tsx`. */
+export function FontVars(): ReactElement {
+  const css = `html{--font-quicksand:${quicksand.style.fontFamily};--font-montserrat:${montserrat.style.fontFamily};--font-geist-mono:${geistMono.style.fontFamily};}`;
+  return createElement("style", { dangerouslySetInnerHTML: { __html: css } });
+}

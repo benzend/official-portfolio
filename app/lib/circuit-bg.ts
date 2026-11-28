@@ -12,6 +12,12 @@ export interface ICircuitBackgroundOptions {
   pulseAlt?: string
   altEvery?: number
   pulseAlpha?: number
+  /** Fraction of traces that get a pulse, 0–1. Default 1. */
+  pulses?: number
+  /** Pulse speed multiplier. Default 1. */
+  speed?: number
+  /** Draw the traces once and do not start a frame loop. */
+  still?: boolean
 }
 
 interface IResolvedCircuitOptions {
@@ -25,6 +31,9 @@ interface IResolvedCircuitOptions {
   pulseAlt: string
   altEvery: number
   pulseAlpha: number
+  pulses: number
+  speed: number
+  still: boolean
 }
 
 interface IPulse {
@@ -46,6 +55,9 @@ const DEFAULTS: IResolvedCircuitOptions = {
   pulseAlt: '255,176,32',
   altEvery: 7,
   pulseAlpha: 0.45,
+  pulses: 1,
+  speed: 1,
+  still: false,
 }
 
 export function initCircuitBackground(
@@ -132,7 +144,10 @@ export function initCircuitBackground(
       }
     }
 
-    pulses = traces.map((points, index) => ({
+    const pulsing = traces.filter(
+      (_, index) => Math.floor((index + 1) * o.pulses) > Math.floor(index * o.pulses)
+    )
+    pulses = pulsing.map((points, index) => ({
       p: points,
       seg: 0,
       u: random(),
@@ -145,6 +160,7 @@ export function initCircuitBackground(
     if (!offscreen) return
     ctx.clearRect(0, 0, width, height)
     ctx.drawImage(offscreen, 0, 0, width, height)
+    if (o.still) return
     for (const pulse of pulses) {
       const start = pulse.p[pulse.seg]
       const end = pulse.p[pulse.seg + 1]
@@ -161,7 +177,7 @@ export function initCircuitBackground(
       gradient.addColorStop(1, `rgba(${color},0)`)
       ctx.fillStyle = gradient
       ctx.fillRect(x - 10, y - 10, 20, 20)
-      pulse.u += pulse.sp * dt
+      pulse.u += pulse.sp * o.speed * dt
       if (pulse.u >= 1) {
         pulse.u = 0
         pulse.seg++
@@ -180,7 +196,7 @@ export function initCircuitBackground(
   const start = () => {
     cancelAnimationFrame(frame)
     last = 0
-    if (reduceMotion.matches) draw(0)
+    if (reduceMotion.matches || o.still) draw(0)
     else frame = requestAnimationFrame(loop)
   }
 
