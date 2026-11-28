@@ -65,17 +65,17 @@ export const Cli = ({ commands, handleExit }: CliProps) => {
   }
 
   return (
-    <section className="relative flex flex-col-reverse overflow-auto max-h-80 w-80">
-      <form onSubmit={handleSubmit} className="bg-black text-white p-4">
+    <section className="bs-cli">
+      <form onSubmit={handleSubmit}>
         <pre>{history}</pre>
-        <div className="flex gap-3">
-          <span>{">"}</span> 
-          <input 
-            value={text} 
-            onChange={(event) => setText(event.target.value)} 
-            className="bg-black focus:outline-none cursor-default flex-1" 
+        <div className="bs-cli-line">
+          <span className="bs-cli-prompt">{">"}</span>
+          <input
+            value={text}
+            onChange={(event) => setText(event.target.value)}
             autoFocus
-          /> 
+            aria-label="Terminal command"
+          />
         </div>
         <input type="submit" value="Submit" hidden />
       </form>

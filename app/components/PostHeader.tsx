@@ -1,9 +1,9 @@
-import { Avatar } from '../components/Avatar';
-import { DateFormatter } from '../components/DateFormatter';
-import { CoverImage } from '../components/CoverImage';
-import { PostTitle } from '../components/PostTitle';
+import Image from 'next/image';
 
-interface PostHeaderProps {
+import { CoverImage } from './CoverImage';
+import { DateFormatter } from './DateFormatter';
+
+interface IPostHeaderProps {
   title: string;
   coverImage?: { url: string; alt?: string };
   date: string;
@@ -11,36 +11,27 @@ interface PostHeaderProps {
   readingTime?: string;
 }
 
-export const PostHeader = ({ title, coverImage, date, author, readingTime }: PostHeaderProps) => {
+export const PostHeader = ({ title, coverImage, date, author, readingTime }: IPostHeaderProps) => {
   return (
     <>
-      <PostTitle>{title}</PostTitle>
-      <div className="hidden items-center md:flex md:mb-12">
-        {author && <Avatar name={author.name} picture={author.picture} />}
-        {readingTime && (
-          <span className="ml-3 text-sm opacity-75">
-            {readingTime}
+      <header className="bs-post-head">
+        <h1 className="bs-post-title">{title}</h1>
+        <div className="bs-byline">
+          <span className="bs-by-name">
+            {author?.picture ? (
+              <Image src={author.picture} alt="" width={32} height={32} />
+            ) : null}
+            {author?.name}
           </span>
-        )}
-
-      </div>
-
-      <div className="mb-8 md:mb-16 sm:mx-0">
-        {coverImage && <CoverImage title={title} src={coverImage.url} alt={coverImage.alt || ''} height={620} width={1240} />}
-      </div>
-      <div className="max-w-2xl mx-auto">
-        <div className="flex items-center mb-6 text-lg md:hidden">
-          {author && <Avatar name={author.name} picture={author.picture} />}
+          <span>
+            <DateFormatter dateString={date} />
+          </span>
+          {readingTime ? <span>{readingTime}</span> : null}
         </div>
-        <div className="mb-6 text-lg">
-          <DateFormatter dateString={date} />
-          {readingTime && (
-            <span className="ml-3 text-sm opacity-75 md:hidden">
-              {readingTime}
-            </span>
-          )}
-        </div>
-      </div>
+      </header>
+      {coverImage?.url ? (
+        <CoverImage title={title} src={coverImage.url} alt={coverImage.alt || ''} priority />
+      ) : null}
     </>
   );
 };

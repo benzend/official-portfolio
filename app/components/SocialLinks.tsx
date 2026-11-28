@@ -31,10 +31,16 @@ export function ContactPills() {
   )
 }
 
+interface ISocialStripProps {
+  /** `gutter` is the homepage pill. Sub-pages use `row` so it never covers a column. */
+  layout?: 'gutter' | 'row'
+}
+
 /** Blog and social strip. Fixed gutter pill from 1200px, footer row below that. */
-export function SocialStrip() {
+export function SocialStrip({ layout = 'gutter' }: ISocialStripProps) {
+  const className = layout === 'row' ? 'bs-strip bs-strip--row' : 'bs-strip'
   return (
-    <footer className="bs-strip" aria-label="Blog and social links">
+    <footer className={className} aria-label="Blog and social links">
       <Link href="/blog" className="bs-strip-blog">
         Blog
       </Link>

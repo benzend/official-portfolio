@@ -1,47 +1,14 @@
 'use client'
 
-import Link from 'next/link'
 import { FaCode, FaJsSquare, FaPython, FaReact } from 'react-icons/fa'
 
 import CircuitBackground from './components/CircuitBackground'
 import GlitchName from './components/GlitchName'
 import { ScrollAnimation } from './components/ScrollAnimation'
+import { SectionHead } from './components/site/SectionHead'
+import { ServiceCards } from './components/site/ServiceCards'
 import { ContactPills, SocialStrip } from './components/SocialLinks'
 import { BLogo } from './components/svg/BLogo'
-
-interface IServiceCard {
-  href: string
-  num: string
-  title: string
-  description: string
-}
-
-const services: IServiceCard[] = [
-  {
-    href: '/i-build-websites',
-    num: '[01]',
-    title: 'Modern Websites',
-    description: 'Fast, responsive, and user-friendly websites that convert visitors into customers.',
-  },
-  {
-    href: '/i-build-ror-apps',
-    num: '[02]',
-    title: 'Ruby on Rails Applications',
-    description: 'Scalable, maintainable Rails applications built with best practices.',
-  },
-  {
-    href: '/i-am-a-software-developer',
-    num: '[03]',
-    title: 'Custom Software Solutions',
-    description: 'Tailored software development to solve your unique business challenges.',
-  },
-  {
-    href: '/i-am-an-ai-software-developer',
-    num: '[04]',
-    title: 'AI & Machine Learning',
-    description: 'Intelligent systems and ML models that transform data into actionable insights.',
-  },
-]
 
 export default function Home() {
   return (
@@ -81,36 +48,19 @@ export default function Home() {
         <ScrollAnimation direction="up" delay={0.1} margin="0px">
           <section className="bs-sec" id="build" aria-labelledby="bh">
             <ScrollAnimation direction="fade" delay={0.15} margin="0px">
-              <div className="bs-sec-head">
-                <span className="bs-sec-idx" aria-hidden="true">01 //</span>
-                <h2 id="bh">What I can help you build</h2>
-              </div>
+              <SectionHead idx="01" id="bh">What I can help you build</SectionHead>
             </ScrollAnimation>
 
             <ScrollAnimation direction="up" delay={0.25} margin="0px">
-              <div className="bs-cards">
-                {services.map((service) => (
-                  <Link key={service.href} className="bs-card" href={service.href}>
-                    <span className="bs-card-num" aria-hidden="true">{service.num}</span>
-                    <h3>{service.title}</h3>
-                    <p>{service.description}</p>
-                    <span className="bs-card-more" aria-hidden="true">
-                      Learn more <span>→</span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
+              <ServiceCards />
             </ScrollAnimation>
           </section>
         </ScrollAnimation>
 
         <ScrollAnimation direction="up" delay={0.3} margin="0px">
-          <section className="bs-sec" aria-labelledby="ch">
+          <section className="bs-sec" id="contact" aria-labelledby="ch">
             <ScrollAnimation direction="fade" delay={0.35} margin="0px">
-              <div className="bs-sec-head">
-                <span className="bs-sec-idx" aria-hidden="true">02 //</span>
-                <h2 id="ch">Ways to Get in Touch</h2>
-              </div>
+              <SectionHead idx="02" id="ch">Ways to Get in Touch</SectionHead>
             </ScrollAnimation>
 
             <ScrollAnimation direction="up" delay={0.4} margin="0px">

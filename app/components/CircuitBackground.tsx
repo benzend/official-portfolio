@@ -1,23 +1,56 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
-import { initCircuitBackground } from '@/app/lib/circuit-bg'
+import { initCircuitBackground, type ICircuitBackgroundOptions } from '@/app/lib/circuit-bg'
+
+export type ICircuitVariant = 'live' | 'calm' | 'still'
+
+const VARIANT_OPTIONS: Record<ICircuitVariant, ICircuitBackgroundOptions> = {
+  live: {},
+  calm: {
+    line: 'rgba(46,242,200,.09)',
+    pad: 'rgba(46,242,200,.2)',
+    pulseAlpha: 0.22,
+    pulses: 0.5,
+    speed: 0.6,
+  },
+  still: {
+    line: 'rgba(46,242,200,.09)',
+    pad: 'rgba(46,242,200,.2)',
+    still: true,
+  },
+}
+
+interface ICircuitBackgroundProps {
+  variant?: ICircuitVariant
+}
 
 /** Fixed, decorative circuit-trace canvas, scanlines, and cursor glow. */
-export default function CircuitBackground() {
+export default function CircuitBackground({ variant = 'live' }: ICircuitBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const glowRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const previous = document.body.dataset.bg
+    document.body.dataset.bg = variant
+    return () => {
+      if (document.body.dataset.bg === variant) {
+        if (previous) document.body.dataset.bg = previous
+        else delete document.body.dataset.bg
+      }
+    }
+  }, [variant])
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    return initCircuitBackground(canvas)
-  }, [])
+    return initCircuitBackground(canvas, VARIANT_OPTIONS[variant])
+  }, [variant])
 
   useEffect(() => {
     const glow = glowRef.current
-    if (!glow) return
+    if (!glow || variant !== 'live') return
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const finePointer = window.matchMedia('(pointer: fine)')
@@ -58,7 +91,7 @@ export default function CircuitBackground() {
       reduceMotion.removeEventListener('change', sync)
       finePointer.removeEventListener('change', sync)
     }
-  }, [])
+  }, [variant])
 
   return (
     <>
@@ -66,7 +99,7 @@ export default function CircuitBackground() {
         <canvas ref={canvasRef} />
       </div>
       <div className="bs-scanlines" aria-hidden="true" />
-      <div className="bs-cursor-glow" ref={glowRef} aria-hidden="true" />
+      <div className="bs-cursor-glow" id="glow" ref={glowRef} aria-hidden="true" />
     </>
   )
 }
